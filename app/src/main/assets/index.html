@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark 3</title>
+<style>
+:root{color-scheme:dark;--accent:#cbbaff;--ink:#302057;--sub:#c3becb}
+*{box-sizing:border-box}
+body{margin:0;background:#050506;color:#f1edf6;font:16px/1.4 Roboto,"Segoe UI",sans-serif}
+main{width:min(100%,520px);margin:auto;padding:clamp(24px,5vh,48px) 20px 36px}
+h1{font-size:38px;letter-spacing:-1.4px;font-weight:550;margin:0 0 22px;text-align:center}
+button,a{font:inherit;cursor:pointer}
+#play{background:var(--accent);color:var(--ink);border:0;border-radius:40px;height:58px;width:100%;font-size:19px;font-weight:600}
+#play:hover{background:#d9ceff}button:active{opacity:.8}
+aside{background:#eee8ff;color:#352856;padding:11px 16px;margin-bottom:14px;border-radius:16px;font-size:14px}
+aside:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px}
+a{color:#523593;font-weight:600;text-decoration:none}
+h2{font-size:14px;color:var(--accent);font-weight:550;margin:26px 0 10px 16px}
+section{display:grid;gap:2px;border-radius:24px;overflow:hidden}
+.row{width:100%;display:flex;align-items:center;text-align:left;gap:16px;background:#1c1b20;border:none;border-radius:4px;padding:15px 18px;color:inherit;min-height:72px}
+.row:hover{background:#27252d}
+span{flex:1}
+small{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+i{border:2px solid #948f9c;background:#35333b;border-radius:20px;width:52px;height:32px;display:flex;align-items:center;flex:none}
+i:before{content:"";width:16px;height:16px;border-radius:50%;background:#a6a1ac;margin-left:6px;transition:transform .16s}
+[aria-checked=true] i{background:var(--accent);border-color:transparent}
+[aria-checked=true] i:before{background:var(--ink);transform:translateX(18px) scale(1.45)}
+:focus-visible{outline:2px solid white;outline-offset:-3px}
+#note{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#eeeaf2;color:#27232c;border-radius:14px;padding:14px 18px;width:min(90%,440px);font-size:14px}
+
+main{width:min(100%,1120px);padding:0 24px 32px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;position:sticky;top:0;background:#050506;z-index:2;margin-bottom:12px}
+h1{font-size:28px;letter-spacing:-.7px;margin:0;text-align:left}
+#settings,#panel button,#player button{color:var(--accent);background:#292530;border:0;border-radius:28px;padding:12px 18px;font-weight:550}
+#panel{position:absolute;right:0;top:95%;background:#242229;padding:20px;border-radius:22px;width:min(310px,100%);box-shadow:0 10px 38px #000b}
+select{font:inherit;width:100%;margin:12px 0 18px;padding:12px;background:#38343f;border:0;border-radius:12px}
+#panel a{color:var(--accent);display:block;padding:8px 0}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+article{min-width:0}
+.row{min-height:84px;overflow-wrap:anywhere}
+#note{z-index:3}
+#player{padding:14px;background:#1c1b20;border-radius:18px;margin-top:4px}
+#player button{margin:2px;max-width:100%;overflow-wrap:anywhere}
+audio{width:100%;margin-top:10px}
+#list{max-height:150px;overflow:auto}
+#list button{display:block;text-align:left;width:98%}
+#list [aria-current=true]{background:#483967}
+.row:disabled{opacity:.62;cursor:default}
+[hidden]{display:none!important}
+@media(min-width:1000px){main{padding:0 40px 32px}header{min-height:88px}h1{font-size:32px}.row{padding:20px 24px;min-height:88px}}
+@media(max-height:680px) and (min-width:680px){header{min-height:58px;margin-bottom:6px}h2{margin:12px 0 6px 12px}.row{padding:10px 14px;min-height:62px}#play{height:48px}}
+@media(max-width:679px){#grid{grid-template-columns:1fr}main{padding:0 16px 24px}header{min-height:68px}h1{font-size:25px}.row{min-height:76px;padding:14px 16px}}
+#note:empty{display:none}@media(min-width:680px) and (max-height:500px){main{padding-bottom:8px}header{min-height:52px;margin-bottom:4px}h2{margin-top:8px}.row{padding-block:7px;min-height:56px}}@media(min-width:680px) and (min-height:501px) and (max-height:680px){main{padding-bottom:12px}}</style></head>
+<body><main>
+<header><h1>Spark 3</h1>
+<button id="settings" aria-expanded="false" aria-controls="panel">Settings</button>
+<div id="panel" hidden><label><span id="language">Language</span><select id="lang"></select></label>
+<a href="https://github.com/thewafflecake/spark-3/releases" data-i="0"></a><small>Spark 3 · 3.0.2</small></div></header>
+<aside id="update" hidden><span id="version"></span><a href="https://github.com/thewafflecake/spark-3/releases" target="_blank" rel="noopener">View release</a></aside>
+<button id="play">Play</button>
+<div id="grid"><article><h2>Controls</h2><section>
+<button class="row"><span>Keyboard &amp; mouse<small>WASD movement and mouse aiming</small></span><i></i></button>
+<button class="row"><span>Gamepad<small>Use a connected controller</small></span><i></i></button>
+</section></article>
+<article><h2>Audio</h2><section>
+<button class="row"><span>Self Radio<small>Play music from your device</small></span><i></i></button>
+<button class="row"><span>Internet radio<small>Stream live stations</small></span><i></i></button>
+</section><div id="player" hidden><input hidden type="file" id="files" accept="audio/*" multiple><div class="actions"><button id="add">＋ <span data-i="4"></span></button><button id="prev" hidden aria-label="Previous">◀</button><button id="next" hidden aria-label="Next">▶</button></div><audio controls hidden></audio><div id="list"></div></div></article>
+<article><h2>Graphics</h2><section>
+<button class="row"><span>Performance mode<small>Reduce graphics load</small></span><i></i></button>
+<button class="row"><span>High frame rate<small>Up to 144 FPS on supported displays</small></span><i></i></button>
+</section></article>
+<article><h2>Offline only</h2><section>
+<button class="row"><span>Lua scripts<small>Run local mods</small></span><i></i></button>
+<button class="row"><span>Local patches<small>Apply custom game resources</small></span><i></i></button>
+</section></article>
+</div><div role="status" id="note"></div></main>
+<script>
+const rows=[...document.querySelectorAll('.row')], msg=document.querySelector('#note')
+let timer
+function toast(s){msg.textContent=s;msg.hidden=false;clearTimeout(timer);timer=setTimeout(()=>msg.textContent="",3200)}
+document.querySelector('#play').onclick=()=>{if(android)location.href='spark://launch';else toast(words[3])}
+const translations=[
+'English|Check for updates|Launch game|Browser preview|Choose local music for this session.|Add music|Offline features|Local patches and Lua mods are unavailable in this build.|Payback 3 could not be opened on this device.|Unable to open.',
+'Español|Buscar actualizaciones|Jugar|Vista previa|Elige música local para esta sesión.|Añadir música|Funciones sin conexión|Los parches y mods Lua aún no están disponibles.|No se pudo abrir Payback 3.|Error al abrir.',
+'Русский|Проверить обновления|Запустить игру|Просмотр в браузере|Выбери музыку на устройстве для текущего сеанса.|Добавить музыку|Офлайн-функции|Локальные патчи и моды Lua в этой сборке недоступны.|Не удалось открыть Payback 3 на устройстве.|Не удалось открыть.',
+'Українська|Перевірити оновлення|Запустити гру|Перегляд у браузері|Вибери музику на пристрої для цього сеансу.|Додати музику|Офлайн-функції|Локальні патчі та моди Lua поки недоступні.|Не вдалося відкрити Payback 3.|Помилка відкриття.',
+'Português|Verificar atualizações|Jogar|Prévia no navegador|Escolha músicas locais para esta sessão.|Adicionar música|Recursos offline|Patches locais e mods Lua indisponíveis nesta versão.|Não foi possível abrir Payback 3.|Erro ao abrir.',
+'Deutsch|Updates suchen|Spiel starten|Browservorschau|Lokale Musik für diese Sitzung auswählen.|Musik hinzufügen|Offline-Funktionen|Lokale Patches und Lua-Mods sind noch nicht verfügbar.|Payback 3 konnte nicht geöffnet werden.|Fehler beim Öffnen.',
+'Français|Vérifier les mises à jour|Jouer|Aperçu web|Choisissez la musique locale pour cette session.|Ajouter de la musique|Fonctions hors ligne|Les correctifs locaux et mods Lua sont indisponibles.|Impossible de lancer Payback 3.|Ouverture impossible.',
+'Italiano|Cerca aggiornamenti|Gioca|Anteprima web|Scegli musica locale per questa sessione.|Aggiungi musica|Funzioni offline|Patch locali e mod Lua non disponibili.|Impossibile aprire Payback 3.|Errore di apertura.',
+'Bahasa Indonesia|Periksa pembaruan|Main|Pratinjau web|Pilih musik lokal untuk sesi ini.|Tambah musik|Fitur offline|Patch lokal dan mod Lua belum tersedia.|Payback 3 tidak dapat dibuka.|Tidak dapat membuka.'
+].map(s=>s.split('|'))
+const $=s=>document.querySelector(s), lang=$('#lang'), audio=$('audio'), tracks=[], codes='en es ru uk pt de fr it id'.split(' ')
+const android=location.hash==='#android' && location.pathname==='/android_asset/index.html'
+translations.forEach(([name],i)=>lang.add(new Option(name,codes[i])))
+let words, current=-1, url
+function notice(key){toast(words[key==='missing'?8:9])}
+const labels=["Settings|Language|Controls|Audio|Graphics|Offline only|Keyboard & mouse|Gamepad|Internet radio|Performance mode|High frame rate|Lua scripts|Local patches", "Ajustes|Idioma|Controles|Audio|Gráficos|Solo sin conexión|Teclado y ratón|Mando|Radio por internet|Modo rendimiento|Alta tasa de fotogramas|Scripts Lua|Parches locales", "Настройки|Язык|Управление|Звук|Графика|Только офлайн|Клавиатура и мышь|Геймпад|Интернет-радио|Режим производительности|Высокая частота кадров|Скрипты Lua|Локальные патчи", "Налаштування|Мова|Керування|Звук|Графіка|Лише офлайн|Клавіатура й миша|Геймпад|Інтернет-радіо|Режим продуктивності|Висока частота кадрів|Скрипти Lua|Локальні патчі", "Configurações|Idioma|Controles|Áudio|Gráficos|Apenas offline|Teclado e mouse|Controle|Rádio online|Modo desempenho|Alta taxa de quadros|Scripts Lua|Patches locais", "Einstellungen|Sprache|Steuerung|Audio|Grafik|Nur offline|Tastatur und Maus|Gamepad|Internetradio|Leistungsmodus|Hohe Bildrate|Lua-Skripte|Lokale Patches", "Paramètres|Langue|Commandes|Audio|Graphismes|Hors ligne|Clavier et souris|Manette|Radio en ligne|Mode performance|Fréquence élevée|Scripts Lua|Correctifs locaux", "Impostazioni|Lingua|Comandi|Audio|Grafica|Solo offline|Tastiera e mouse|Controller|Radio online|Modalità prestazioni|Frequenza elevata|Script Lua|Patch locali", "Setelan|Bahasa|Kontrol|Audio|Grafis|Hanya offline|Keyboard dan mouse|Gamepad|Radio internet|Mode performa|Laju bingkai tinggi|Skrip Lua|Patch lokal"]
+lang.onchange=()=>{
+ const [settings,language,...names]=labels[lang.selectedIndex].split('|')
+ $('#settings').textContent=settings
+ $('#language').textContent=language
+ document.querySelectorAll('h2').forEach((h,i)=>h.textContent=names[i])
+ names.splice(6,0,'Self Radio')
+ rows.forEach((b,i)=>{
+ b.querySelector('span').firstChild.nodeValue=names[i+4]
+ b.querySelector('small').hidden=lang.value!=='en'
+ })
+ $('#play').textContent=lang.value==='en'?'Play':translations[lang.selectedIndex][2]
+
+ words=translations[lang.selectedIndex];document.documentElement.lang=lang.value
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=words[1+Number(e.dataset.i)])
+ $('#note').textContent=''
+ try{localStorage.setItem('language',lang.value)}catch{}
+}
+try{const code=localStorage.getItem('language');if(codes.includes(code))lang.value=code}catch{}
+lang.onchange()
+function play(i){
+ if(!tracks.length)return
+ current=(i+tracks.length)%tracks.length
+ if(url)URL.revokeObjectURL(url)
+ audio.src=url=URL.createObjectURL(tracks[current])
+ Array.from($('#list').children).forEach((el,j)=>el.setAttribute('aria-current',j===current))
+ $('#note').textContent=''
+ audio.play().catch(e=>{if(e.name!=='AbortError')notice('error')})
+}
+$('#add').onclick=()=>$('#files').click()
+$('#files').onchange=e=>{
+ for(const f of e.target.files){
+ const i=tracks.push(f)-1, b=document.createElement('button')
+ b.textContent=(i+1)+'   ·   '+f.name;b.onclick=()=>play(i);$('#list').append(b)
+ }
+ e.target.value=''
+ if(tracks.length){audio.hidden=false;$('#prev').hidden=$('#next').hidden=tracks.length<2;if(current<0)play(0)}
+}
+$('#prev').onclick=()=>play(current-1)
+$('#next').onclick=audio.onended=()=>play(current+1)
+
+function panel(open){
+ $('#panel').hidden=!open
+ $('#settings').setAttribute('aria-expanded',String(open))
+}
+$('#settings').onclick=()=>panel($('#panel').hidden)
+document.addEventListener('click',e=>{if(!e.target.closest('header'))panel(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel(false);$('#settings').focus()}})
+lang.addEventListener('change',()=>panel(false))
+function syncRadio(){
+ $('#player').hidden=rows[2].getAttribute('aria-checked')!=='true'
+ if($('#player').hidden)audio.pause()
+}
+syncRadio()
+
+function set(n,v){
+ rows[n].setAttribute('aria-checked',String(v))
+ try{localStorage.setItem('sparkLayout:'+n,String(v))}catch{}
+}
+rows.forEach((b,n)=>{
+ b.setAttribute('role','switch')
+ let on=false
+ try{on=localStorage.getItem('sparkLayout:'+n)==='true'}catch{}
+ if(android&&n!==2){b.disabled=true;on=false}
+ set(n,on);syncRadio()
+ b.onclick=()=>{
+ const v=b.getAttribute('aria-checked')!=='true'
+ if(v&&(n===2||n===3))set(5-n,false)
+ set(n,v);syncRadio()
+ if(v&&n>=6)toast('Offline only. Multiplayer and sync may be unavailable.')
+ }
+})
+function newer(tag){
+ if(!/^v?\d+\.\d+\.\d+(\.\d+)?$/i.test(tag))return false
+ const parts=tag.replace(/^v/i,'').split('.').map(Number)
+ for(const [i,x] of [3,0,2,0].entries()){const y=parts[i]||0;if(y!==x)return y>x}
+ return false
+}
+async function check(){
+ const response=await fetch('https://api.github.com/repos/thewafflecake/spark-3/releases/latest',{credentials:'omit',referrerPolicy:'no-referrer'})
+ if(!response.ok)return
+ const r=await response.json()
+ if(!r.draft&&!r.prerelease&&newer(r.tag_name)){
+ document.querySelector('#version').textContent='Update '+r.tag_name.replace(/^v/i,'')+' available'
+ document.querySelector('#update').hidden=false
+ }
+}
+if(!android)check().catch(()=>{})
+</script></body></html>

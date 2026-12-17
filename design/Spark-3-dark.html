@@ -66,15 +66,15 @@ html.light{color-scheme:light;--accent:#60409e;--ink:white;--sub:#534e5b}
 <header><h1>Spark 3</h1>
 <button id="settings" aria-expanded="false" aria-controls="panel">Settings</button>
 <div id="panel" hidden><label><span id="language">Language</span><select id="lang"></select></label><label><span id="appearance"></span><select id="theme"></select></label>
-<a href="https://github.com/thewafflecake/spark-3/releases" data-i="0"></a><small>Spark 3 · 3.0.2.1</small></div></header>
+<a href="https://github.com/thewafflecake/spark-3/releases" data-i="0"></a><small>Spark 3 · 3.0.2.2</small></div></header>
 <aside id="update" hidden><span id="version"></span><a href="https://github.com/thewafflecake/spark-3/releases" target="_blank" rel="noopener">View release</a></aside>
 <button id="play">Play</button>
 <div id="grid"><article><h2>Controls</h2><section>
-<button class="row"><span>Keyboard &amp; mouse<small>BlueStacks · Export profile</small></span><i></i></button>
+<button class="row"><span>Keyboard &amp; mouse<small>BlueStacks · Spark Input for Windows</small></span><i></i></button>
 <button class="row"><span>Gamepad<small>Use a connected controller</small></span><i></i></button>
-</section><div hidden id="mapping"><strong>BlueStacks · 16:9</strong>
-<p>WASD · Shift · Alt · F1 · LMB</p><label><span id="sens"></span> <output id="amount">20</output><input type="range" min="5" max="100" value="20" id="speed"></label>
-<button id="export"></button><p id="guide"></p></div></article>
+</section><div hidden id="mapping"><strong>Spark Input · Windows · 1920×1080</strong>
+<p>Windows → SparkInput.exe → F8</p><p>WASD · Shift · LMB · Esc</p><details><summary>Legacy .cfg</summary><label><span id="sens"></span> <output id="amount">20</output><input type="range" min="5" max="100" value="20" id="speed"></label>
+<button id="export"></button><p id="guide"></p></details></div></article>
 <article><h2>Audio</h2><section>
 <button class="row"><span>Self Radio<small>Play music from your device</small></span><i></i></button>
 <button class="row"><span>Internet radio<small>Stream live stations</small></span><i></i></button>
@@ -216,7 +216,7 @@ rows.forEach((b,n)=>{
 function newer(tag){
  if(!/^v?\d+\.\d+\.\d+(\.\d+)?$/i.test(tag))return false
  const parts=tag.replace(/^v/i,'').split('.').map(Number)
- for(const [i,x] of [3,0,2,1].entries()){const y=parts[i]||0;if(y!==x)return y>x}
+ for(const [i,x] of [3,0,2,2].entries()){const y=parts[i]||0;if(y!==x)return y>x}
  return false
 }
 async function check(){

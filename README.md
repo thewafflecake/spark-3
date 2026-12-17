@@ -13,12 +13,11 @@ Install JDK 17, Android SDK 35 and Gradle 8.9. Run `gradle :app:assembleDebug` o
 3. Check all nine languages, accessibility and system insets. Confirm GitHub opens externally.
 4. Test Google Play Games on PC separately. Android intents only operate within the same Android environment. No Windows launcher is included.
 
-## Spark Input for Windows (experimental)
+## Spark Input for Windows | BlueStacks 5, Android 13, 1920 x 1080
 
-BlueStacks 5, Android 13, emulator-5554, 1920 x 1080, local ADB enabled. Requires the standard BlueStacks installation path. Use only one instance. The helper uses Windows Raw Input and translates controls to Android touch events through an ADB shell process. No game files are modified. The game's own touch buttons stay visible.
+Extract the entire ZIP into a writable folder. Keep the APK alongside SparkInput.exe. Launch Payback 3, disable the BlueStacks control scheme, then open SparkInput.exe from Explorer. Requires ADB enabled, emulator-5554 and the standard BlueStacks installation folder. The included 3.0.2.2 APK supplies the touch bridge. Installation is optional.
 
-1. Extract SparkInput.exe and Spark-3-3.0.2.2.apk into the same folder. The APK contains the bridge and does not need to be installed. Use the existing Spark Play button or open Payback 3 directly.
-2. Disable the BlueStacks control scheme. Open an on-foot session with the HUD visible. Run SparkInput.exe on Windows. Refresh captures a single frame from the emulator.
-3. Choose WASD and click the stick centre. Repeat for Fire, Use and Map. Set Camera on a clear part of the screen. Coordinates persist in %LOCALAPPDATA%/Spark3-controls.txt.
-4. Keep BlueStacks visible. Press F8 in Spark Input. Its window becomes transparent and takes keyboard and mouse focus. WASD moves, Shift extends the stick, mouse deltas move the camera, left click fires, E uses and M taps the map. Press Esc to release the cursor before opening menus. Switching Windows focus also stops capture. Android foreground checks are periodic. Stop before changing apps.
-5. The APK copy at /data/local/tmp/spark3-input-3022.apk is replaced on each start. The profile export in the Android UI is optional and separate. No vehicle bindings yet.
+F8 captures input while the panel or BlueStacks is focused. Esc or F8 releases it. Switching focus releases capture. The panel becomes nearly transparent during play. Read the Keys, Raw mouse, Clicks and Frames counters after Esc.
+On foot: WASD, Shift, mouse look, left click to fire, M map, E calibrated action. Refresh and right-click the steering wheel on the preview to send an entry tap. The icon moves, so stand still for this. You can also enter with a normal click in BlueStacks while capture is off.
+F6 switches modes manually. Select Drive before starting if already driving. W accelerates, S brakes/reverses, A/D steer, E exits, left click taps the vehicle action. After exiting press F6 for on-foot mode. Car input expects the on-screen arrows. Camera control is on foot only.
+Left-click in the preview to calibrate the selected control. Coordinates are stored in Spark3-controls.txt. ADB sends touch events. Game touch buttons remain visible. Release capture before switching apps or opening menus.

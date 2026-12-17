@@ -1,4 +1,4 @@
-# Spark 3 · 3.0.2 (development)
+# Spark 3 · 3.0.2.1 (development)
 
 Android companion for Payback 3. The app starts the installed net.apex_designs.pb3 package via Android's ordinary launcher intent. No APK modifications, Google account access, game storage access or network permissions. Google Play Games sign-in and sync stay under the game's control. No game files are bundled.
 
@@ -12,3 +12,6 @@ Install JDK 17, Android SDK 35 and Gradle 8.9. Run `gradle :app:assembleDebug` o
 2. Test an absent game, user cancellation of file selection, rotation, an unsupported track and audio focus when switching apps.
 3. Check all nine languages, accessibility and system insets. Confirm GitHub opens externally.
 4. Test Google Play Games on PC separately. Android intents only operate within the same Android environment. No Windows launcher is included.
+
+## BlueStacks 16:9
+Expand Keyboard & mouse to export Spark3.cfg. Transfer the saved file to Windows and import it in the BlueStacks controls editor with Payback 3 open. Select the scheme there to activate it. The Spark switch expands the configuration and does not change the active emulator scheme. Alt toggles aiming, F1 suspends capture, WASD moves and left click taps the firing position. The experimental coordinates assume the default touch layout. Adjust them in the editor as needed. This profile hides emulator hints only.

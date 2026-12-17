@@ -14,8 +14,10 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if(state!=null)sensitivity=state.getInt("sensitivity",20);
         web = new WebView(this);
         setContentView(web);
+        applyThemeMode(getPreferences(0).getString("mode","system"));
         web.setOnApplyWindowInsetsListener((view, insets) -> {
             view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                 insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
@@ -29,7 +31,18 @@ public final class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest req) {
                 if (!req.isForMainFrame() || !req.hasGesture()) return true;
                 String url = req.getUrl().toString();
-                if (url.equals("spark://launch")) {
+                if (url.startsWith("spark://export/")) {
+                    int value;
+                    try { value=Integer.parseInt(req.getUrl().getLastPathSegment()); }
+                    catch(NumberFormatException e){return true;}
+                    if(value<5 || value>100)return true;
+                    sensitivity=value;
+                    try {
+                        startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
+                            .putExtra(Intent.EXTRA_TITLE,"Spark3.cfg"), 8);
+                    } catch(RuntimeException e){w.evaluateJavascript("notice('error')",null);}
+                } else if (url.equals("spark://launch")) {
                     Intent game = getPackageManager().getLaunchIntentForPackage(GAME);
                     if (game != null) {
                         try { startActivity(game); return true; }
@@ -54,10 +67,44 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
+        web.addJavascriptInterface(new Object(){
+            @JavascriptInterface public void theme(String mode){
+                if(!"light".equals(mode) && !"dark".equals(mode) && !"system".equals(mode))return;
+                runOnUiThread(()->{
+                    getPreferences(0).edit().putString("mode",mode).apply();
+                    applyThemeMode(mode);
+                });
+            }
+        },"SparkTheme");
         web.loadUrl("file:///android_asset/index.html#android");
+    }
+    private int sensitivity=20;
+    private void applyThemeMode(String mode){
+        boolean light="light".equals(mode)||("system".equals(mode)&&
+            (getResources().getConfiguration().uiMode & 48)==16);
+        int color=light?0xfff8f6fc:0xff050506;
+        web.setBackgroundColor(color);
+        getWindow().setStatusBarColor(color);
+        getWindow().setNavigationBarColor(color);
+        getWindow().getDecorView().setSystemUiVisibility(light?8192|16:0);
+    }
+    @Override protected void onSaveInstanceState(Bundle state){
+        state.putInt("sensitivity",sensitivity);
+        super.onSaveInstanceState(state);
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request,result,data);
+        if(request==8 && result==RESULT_OK && data!=null && data.getData()!=null){
+            try(java.io.InputStream input=getAssets().open("Spark3.cfg");
+                java.io.OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){
+                org.json.JSONObject cfg=new org.json.JSONObject(new java.util.Scanner(input,"UTF-8").useDelimiter("\\A").next());
+                cfg.getJSONArray("ControlSchemes").getJSONObject(0).getJSONArray("GameControls")
+                    .getJSONObject(1).put("Sensitivity",sensitivity/100.0);
+                out.write(cfg.toString(2).getBytes("UTF-8"));
+                web.evaluateJavascript("savedProfile()",null);
+            }catch(Exception e){web.evaluateJavascript("notice('error')",null);}
+            return;
+        }
         if (request != 7 || picker == null) return;
         Uri[] files = null;
         if (result == RESULT_OK && data != null) {

@@ -49,18 +49,32 @@ audio{width:100%;margin-top:10px}
 @media(min-width:1000px){main{padding:0 40px 32px}header{min-height:88px}h1{font-size:32px}.row{padding:20px 24px;min-height:88px}}
 @media(max-height:680px) and (min-width:680px){header{min-height:58px;margin-bottom:6px}h2{margin:12px 0 6px 12px}.row{padding:10px 14px;min-height:62px}#play{height:48px}}
 @media(max-width:679px){#grid{grid-template-columns:1fr}main{padding:0 16px 24px}header{min-height:68px}h1{font-size:25px}.row{min-height:76px;padding:14px 16px}}
-#note:empty{display:none}@media(min-width:680px) and (max-height:500px){main{padding-bottom:8px}header{min-height:52px;margin-bottom:4px}h2{margin-top:8px}.row{padding-block:7px;min-height:56px}}@media(min-width:680px) and (min-height:501px) and (max-height:680px){main{padding-bottom:12px}}</style></head>
+#note:empty{display:none}@media(min-width:680px) and (max-height:500px){main{padding-bottom:8px}header{min-height:52px;margin-bottom:4px}h2{margin-top:8px}.row{padding-block:7px;min-height:56px}}@media(min-width:680px) and (min-height:501px) and (max-height:680px){main{padding-bottom:12px}}
+#panel{max-height:calc(100vh - 100px);overflow:auto}
+#mapping{padding:16px;background:#1c1b20;border-radius:20px;margin-top:6px}
+#mapping input{width:100%;accent-color:var(--accent)}
+#export{padding:12px;border-radius:20px;border:none;background:var(--accent);color:var(--ink)}
+html.light{color-scheme:light;--accent:#60409e;--ink:white;--sub:#534e5b}
+.light body,.light header{background:#f8f6fc;color:#201c28}
+.light .row,.light #mapping,.light #player,.light #panel{background:#ede8f5}
+.light #settings,.light #panel select,.light #player button{background:#e2d9f8;color:#452679}
+.light #play:hover{background:#50328a}
+.light .row:disabled{opacity:.68}
+.light [aria-checked=true] i:before{background:white}
+</style></head>
 <body><main>
 <header><h1>Spark 3</h1>
 <button id="settings" aria-expanded="false" aria-controls="panel">Settings</button>
-<div id="panel" hidden><label><span id="language">Language</span><select id="lang"></select></label>
-<a href="https://github.com/thewafflecake/spark-3/releases" data-i="0"></a><small>Spark 3 · 3.0.2</small></div></header>
+<div id="panel" hidden><label><span id="language">Language</span><select id="lang"></select></label><label><span id="appearance"></span><select id="theme"></select></label>
+<a href="https://github.com/thewafflecake/spark-3/releases" data-i="0"></a><small>Spark 3 · 3.0.2.1</small></div></header>
 <aside id="update" hidden><span id="version"></span><a href="https://github.com/thewafflecake/spark-3/releases" target="_blank" rel="noopener">View release</a></aside>
 <button id="play">Play</button>
 <div id="grid"><article><h2>Controls</h2><section>
-<button class="row"><span>Keyboard &amp; mouse<small>WASD movement and mouse aiming</small></span><i></i></button>
+<button class="row"><span>Keyboard &amp; mouse<small>BlueStacks · Export profile</small></span><i></i></button>
 <button class="row"><span>Gamepad<small>Use a connected controller</small></span><i></i></button>
-</section></article>
+</section><div hidden id="mapping"><strong>BlueStacks · 16:9</strong>
+<p>WASD · Shift · Alt · F1 · LMB</p><label><span id="sens"></span> <output id="amount">20</output><input type="range" min="5" max="100" value="20" id="speed"></label>
+<button id="export"></button><p id="guide"></p></div></article>
 <article><h2>Audio</h2><section>
 <button class="row"><span>Self Radio<small>Play music from your device</small></span><i></i></button>
 <button class="row"><span>Internet radio<small>Stream live stations</small></span><i></i></button>
@@ -96,7 +110,37 @@ translations.forEach(([name],i)=>lang.add(new Option(name,codes[i])))
 let words, current=-1, url
 function notice(key){toast(words[key==='missing'?8:9])}
 const labels=["Settings|Language|Controls|Audio|Graphics|Offline only|Keyboard & mouse|Gamepad|Internet radio|Performance mode|High frame rate|Lua scripts|Local patches", "Ajustes|Idioma|Controles|Audio|Gráficos|Solo sin conexión|Teclado y ratón|Mando|Radio por internet|Modo rendimiento|Alta tasa de fotogramas|Scripts Lua|Parches locales", "Настройки|Язык|Управление|Звук|Графика|Только офлайн|Клавиатура и мышь|Геймпад|Интернет-радио|Режим производительности|Высокая частота кадров|Скрипты Lua|Локальные патчи", "Налаштування|Мова|Керування|Звук|Графіка|Лише офлайн|Клавіатура й миша|Геймпад|Інтернет-радіо|Режим продуктивності|Висока частота кадрів|Скрипти Lua|Локальні патчі", "Configurações|Idioma|Controles|Áudio|Gráficos|Apenas offline|Teclado e mouse|Controle|Rádio online|Modo desempenho|Alta taxa de quadros|Scripts Lua|Patches locais", "Einstellungen|Sprache|Steuerung|Audio|Grafik|Nur offline|Tastatur und Maus|Gamepad|Internetradio|Leistungsmodus|Hohe Bildrate|Lua-Skripte|Lokale Patches", "Paramètres|Langue|Commandes|Audio|Graphismes|Hors ligne|Clavier et souris|Manette|Radio en ligne|Mode performance|Fréquence élevée|Scripts Lua|Correctifs locaux", "Impostazioni|Lingua|Comandi|Audio|Grafica|Solo offline|Tastiera e mouse|Controller|Radio online|Modalità prestazioni|Frequenza elevata|Script Lua|Patch locali", "Setelan|Bahasa|Kontrol|Audio|Grafis|Hanya offline|Keyboard dan mouse|Gamepad|Radio internet|Mode performa|Laju bingkai tinggi|Skrip Lua|Patch lokal"]
+const themeWords=[
+'Theme|System|Light|Dark|Sensitivity|Export|Save to Windows, then import in the BlueStacks Controls editor. Alt toggles aiming. F1 releases the pointer. Touch buttons stay visible.|Saved',
+'Tema|Sistema|Claro|Oscuro|Sensibilidad|Exportar|Importa el archivo en el editor de controles de BlueStacks. Alt activa la cámara. F1 libera el cursor.|Guardado',
+'Тема|Системная|Светлая|Тёмная|Чувствительность|Экспорт|Передай файл на ПК и импортируй в редактор управления BlueStacks. Alt переключает прицеливание, F1 освобождает курсор. Сенсорные кнопки останутся.|Сохранено',
+'Тема|Системна|Світла|Темна|Чутливість|Експорт|Імпортуй файл у редактор керування BlueStacks. Alt — камера, F1 — курсор.|Збережено',
+'Tema|Sistema|Claro|Escuro|Sensibilidade|Exportar|Importe no editor de controles do BlueStacks. Alt para mirar, F1 para liberar o cursor.|Salvo',
+'Design|System|Hell|Dunkel|Empfindlichkeit|Exportieren|Im BlueStacks-Steuerungseditor importieren. Alt zum Zielen, F1 für den Cursor.|Gespeichert',
+'Thème|Système|Clair|Sombre|Sensibilité|Exporter|Importer dans l’éditeur de commandes BlueStacks. Alt pour viser, F1 pour le curseur.|Enregistré',
+'Tema|Sistema|Chiaro|Scuro|Sensibilità|Esporta|Importa nel gestore dei controlli BlueStacks. Alt per mirare, F1 per il cursore.|Salvato',
+'Tema|Sistem|Terang|Gelap|Sensitivitas|Ekspor|Impor melalui editor kontrol BlueStacks. Alt untuk membidik, F1 untuk kursor.|Tersimpan'
+].map(x=>x.split('|'))
+const theme=$('#theme'),systemLight=matchMedia('(prefers-color-scheme: light)')
+let mode='system'
+try{mode=localStorage.getItem('theme')||mode;$('#speed').value=localStorage.getItem('speed')||20}catch{}
+function paint(){
+ document.documentElement.classList.toggle('light',mode==='light'||mode==='system'&&systemLight.matches)
+ if(android&&window.SparkTheme)SparkTheme.theme(mode)
+}
+theme.onchange=()=>{mode=theme.value;paint();try{localStorage.setItem('theme',mode)}catch{}}
+systemLight.addListener(paint);paint()
+$('#speed').oninput=()=>{$('#amount').value=$('#speed').value;try{localStorage.setItem('speed',$('#speed').value)}catch{}}
+$('#speed').oninput()
+function savedProfile(){toast(themeWords[lang.selectedIndex][7])}
+$('#export').onclick=()=>{if(android)location.href='spark://export/'+$('#speed').value;else toast(words[3])}
 lang.onchange=()=>{
+ const t=themeWords[lang.selectedIndex]
+ theme.length=0
+ ;['system','light','dark'].forEach((v,i)=>theme.add(new Option(t[i+1],v)))
+ theme.value=mode
+ ;['appearance','sens','export','guide'].forEach((id,i)=>$('#'+id).textContent=t[[0,4,5,6][i]])
+
  const [settings,language,...names]=labels[lang.selectedIndex].split('|')
  $('#settings').textContent=settings
  $('#language').textContent=language
@@ -145,6 +189,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('header'))panel(false
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel(false);$('#settings').focus()}})
 lang.addEventListener('change',()=>panel(false))
 function syncRadio(){
+ $('#mapping').hidden=rows[0].getAttribute('aria-checked')!=='true'
+
  $('#player').hidden=rows[2].getAttribute('aria-checked')!=='true'
  if($('#player').hidden)audio.pause()
 }
@@ -158,7 +204,7 @@ rows.forEach((b,n)=>{
  b.setAttribute('role','switch')
  let on=false
  try{on=localStorage.getItem('sparkLayout:'+n)==='true'}catch{}
- if(android&&n!==2){b.disabled=true;on=false}
+ if(android&&n!==2&&n!==0){b.disabled=true;on=false}
  set(n,on);syncRadio()
  b.onclick=()=>{
  const v=b.getAttribute('aria-checked')!=='true'
@@ -170,7 +216,7 @@ rows.forEach((b,n)=>{
 function newer(tag){
  if(!/^v?\d+\.\d+\.\d+(\.\d+)?$/i.test(tag))return false
  const parts=tag.replace(/^v/i,'').split('.').map(Number)
- for(const [i,x] of [3,0,2,0].entries()){const y=parts[i]||0;if(y!==x)return y>x}
+ for(const [i,x] of [3,0,2,1].entries()){const y=parts[i]||0;if(y!==x)return y>x}
  return false
 }
 async function check(){
